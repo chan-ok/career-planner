@@ -176,3 +176,18 @@ npm run deploy
 ## 라이선스
 
 Career Planner는 [MIT 라이선스](LICENSE)로 배포합니다. 빌드 결과에는 라이선스 전문이 `dist/LICENSE.txt`로 포함됩니다. 의존성과 폰트의 라이선스는 각각 `dist/third-party-licenses.md`와 `dist/fonts/*-LICENSE.txt`에서 확인할 수 있습니다.
+
+## 커밋 및 빌드 보안
+
+macOS와 Linux의 x64 또는 arm64 환경에서 Git, curl, tar, shasum을 준비하고 새로 복제한 저장소마다 다음 명령을 실행합니다.
+
+```sh
+sh scripts/secret-check.sh install
+sh scripts/secret-check.sh scan
+```
+
+첫 명령은 버전과 SHA-256을 고정한 Gitleaks를 로컬 Git 훅 폴더에 설치합니다. 기존 사용자 훅이 있으면 설치를 중단합니다. 커밋 전에는 스테이징한 변경분을 검사하고, 두 번째 명령은 Git 인덱스에 들어 있는 파일 전체를 검사합니다. 검사 결과에서 비밀값은 가립니다. 실제 자격 증명이 커밋됐다면 먼저 폐기하고 새로 발급하세요.
+
+의존성 설치 스크립트는 기본적으로 실행하지 않습니다. 잠금 파일 변경으로 설치 스크립트가 추가되면 패키지와 플랫폼별 동작을 검토하고 `package.json`의 `allowScripts`와 테스트를 함께 확인하세요. 배포 대상 플랫폼에 맞는 네이티브 바이너리를 받도록 선택 의존성을 포함해 `npm ci`를 실행하세요.
+
+`main` 대상 PR과 `main` 푸시에서 GitHub Actions의 `Verify public planner`가 비밀정보 검사, 설치, 빌드, 단위 테스트, Access 화면 검사 및 브라우저 E2E를 실행합니다. 기여할 때는 별도 브랜치와 PR을 사용하세요.

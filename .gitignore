@@ -27,3 +27,24 @@ client_secret*.json
 *.tar.*
 *.tgz
 /*.sql
+
+# Local signing material, credentials and database exports
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.pkcs8
+*.der
+*.crt
+*.cer
+*.db
+*.db-*
+*.dump
+*.bak
+*.sql.gz
+credentials*.json
+service-account*.json
+/backups/
+*.pem
+/work/
