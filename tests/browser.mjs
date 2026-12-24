@@ -1018,6 +1018,28 @@ try {
   }
   assert.equal(rows.filter((x) => x.fileName).length, 2);
   await p.getByText("QA 자료", { exact: true }).click();
+  const fileRoute = "**/api/files/*";
+  const unexpectedDownloads = [];
+  const trackDownload = (d) => unexpectedDownloads.push(d.suggestedFilename());
+  p.on("download", trackDownload);
+  for (const failure of [
+    { status: 403, json: { message: "Forbidden" } },
+    { status: 200, contentType: "text/html", body: "<html>Login</html>" },
+  ]) {
+    await p.route(fileRoute, (route) => route.fulfill(failure));
+    await click("원본 다운로드");
+    await p.getByRole("alert").filter({ hasText: "원본을 불러올 수 없습니다" }).waitFor();
+    await p.unroute(fileRoute);
+  }
+  p.off("download", trackDownload);
+  assert.deepEqual(unexpectedDownloads, []);
+  const [textFile] = await Promise.all([
+    p.waitForEvent("download"),
+    click("원본 다운로드"),
+  ]);
+  assert.equal(textFile.suggestedFilename(), "qa.txt");
+  assert.equal(readFileSync(await textFile.path(), "utf8"), "local-test");
+  assert.equal(await p.locator(".file-actions [role=alert]").count(), 0);
   const [download] = await Promise.all([
     p.waitForEvent("download"),
     click("PDF 다운로드"),
@@ -1073,8 +1095,9 @@ try {
     await pdf.saveAs(".wrangler/" + name + ".pdf");
     const [source] = await Promise.all([
       p.waitForEvent("download"),
-      p.getByRole("link", { name: /원본 다운로드/ }).click(),
+      click("원본 다운로드"),
     ]);
+    assert.equal(source.suggestedFilename(), name);
     assert.deepEqual(readFileSync(await source.path()), original);
     await click("삭제");
     await click("자료 삭제");

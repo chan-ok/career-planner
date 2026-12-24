@@ -26,55 +26,71 @@ const pdfErrors: Record<string, string> = {
 };
 export function DocumentDownload({ item }: { item: Entry }) {
   const t = useText();
-  const [busy, setBusy] = useState(false),
+  const [busy, setBusy] = useState<"original" | "pdf" | null>(null),
     [error, warn] = useState("");
   const filename = item.fileName!;
   const ext = filename.split(".").pop()!.toLowerCase();
   const url = "/api/files/" + item.id;
   const careerDoc = item.kind === "resource" && ["이력서", "직무경력서"].includes(item.category || "");
   const supported = ["pdf", "txt", "md", "docx", "jpg", "jpeg", "png"].includes(ext);
-  async function download() {
-    setBusy(true);
+  async function download(format: "original" | "pdf") {
+    setBusy(format);
     warn("");
     try {
-      const response = await fetch(url);
-      if (!response.ok) throw Error("원본을 불러올 수 없습니다. 저장 후 새로고침해 주세요.");
+      // Safari can omit same-origin metadata on direct download links.
+      const response = await fetch(url, { redirect: "error" });
+      if (!response.ok || !response.headers.has("content-disposition"))
+        throw Error("원본을 불러올 수 없습니다. 저장 후 새로고침해 주세요.");
       const raw = await response.blob();
-      let pdf: Blob;
-      if (ext === "pdf") {
+      let file = raw;
+      if (format === "pdf" && ext === "pdf") {
         if ((await raw.slice(0, 5).text()) !== "%PDF-") throw Error("유효한 PDF 원본이 아닙니다.");
-        pdf = raw.slice(0, raw.size, "application/pdf");
-      } else {
+        file = raw.slice(0, raw.size, "application/pdf");
+      } else if (format === "pdf") {
         const { convert } = await import("./documentPdf");
-        pdf = await convert(raw, ext);
+        file = await convert(raw, ext);
       }
       const link = document.createElement("a");
-      link.href = URL.createObjectURL(pdf);
-      link.download = filename.replace(/\.[^.]+$/, "") + ".pdf";
+      link.href = URL.createObjectURL(file);
+      link.download = format === "pdf" ? filename.replace(/\.[^.]+$/, "") + ".pdf" : filename;
       link.click();
       setTimeout(() => URL.revokeObjectURL(link.href), 60000);
     } catch (e) {
       warn(
         e instanceof Error && Object.hasOwn(pdfErrors, e.message)
           ? t(e.message, pdfErrors[e.message])
-          : t("변환할 수 없습니다. 원본 파일을 확인해 주세요.", "変換できません。原本を確認してください。"),
+          : format === "original"
+            ? t("원본을 다운로드할 수 없습니다. 다시 시도해 주세요.", "原本をダウンロードできません。もう一度お試しください。")
+            : t("변환할 수 없습니다. 원본 파일을 확인해 주세요.", "変換できません。原本を確認してください。"),
       );
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
   return (
     <div className="wide file-actions">
       {careerDoc && <small>{filename}</small>}
       <div className="flex">
-        <a className="link" href={url} download={filename}>
+        <button
+          type="button"
+          className="link"
+          disabled={!!busy}
+          aria-busy={busy === "original"}
+          onClick={() => download("original")}
+        >
           <Download size={16} aria-hidden />
           {careerDoc ? t("원본 다운로드") : filename}
-        </a>
+        </button>
         {careerDoc && supported && (
-          <button type="button" disabled={busy} aria-busy={busy} className="soft" onClick={download}>
+          <button
+            type="button"
+            disabled={!!busy}
+            aria-busy={busy === "pdf"}
+            className="soft"
+            onClick={() => download("pdf")}
+          >
             <FileDown size={16} aria-hidden />
-            {busy ? t("PDF 만드는 중…") : t("PDF 다운로드")}
+            {busy === "pdf" ? t("PDF 만드는 중…") : t("PDF 다운로드")}
           </button>
         )}
       </div>
