@@ -198,6 +198,10 @@
 }
 .workspace-heading small { line-height: 1.35; font-variant-numeric: tabular-nums; }
 
+@media (1024px <= width < 1440px) {
+  :lang(ja).shell { --sidebar-width: 14.5rem; }
+}
+
 @media (min-width: 1440px) {
   .shell { --sidebar-width: 15.5rem; }
   .sidebar { padding-inline: 1.125rem; }

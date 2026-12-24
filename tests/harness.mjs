@@ -22,6 +22,7 @@ export async function setup(t, enabled = true, key = "", outboundService, extra 
             "worker/analysis.js",
             "worker/clips.js",
             "src/stages.js",
+            "src/record-input.js",
             "src/categories.js",
             "src/checklist.js",
             "src/list-model.js",
@@ -44,8 +45,10 @@ export async function setup(t, enabled = true, key = "", outboundService, extra 
   const db = await mf.getD1Database("DB");
   await db.exec(readFileSync("migrations/0001.sql", "utf8"));
   await db.exec(readFileSync("migrations/0002-calendar.sql", "utf8"));
-  for (const line of readFileSync("migrations/0003-features.sql", "utf8").split("\n"))
-    if (line.trim() && !line.startsWith("--")) await db.exec(line);
+  for (const file of ["0003-features.sql", "0004-mcp-permissions.sql"]) {
+    for (const line of readFileSync("migrations/" + file, "utf8").split("\n"))
+      if (line.trim() && !line.startsWith("--")) await db.exec(line);
+  }
   let cookie = "";
   async function send(path = "", method = "GET", data, headers = {}) {
     const body = data instanceof FormData ? data : JSON.stringify(data);

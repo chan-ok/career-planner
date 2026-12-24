@@ -142,6 +142,10 @@ async function store(api, prev, { checklist: checked, ...input }) {
       `${unused.join(", ")}: not a field of ${kind}. Its fields: ${uses[kind].join(", ")}.`,
     );
   const row = { ...prev, ...input };
+  // A posting without a deadline has no associated time or completion.
+  if (kind === "job" && input.date === "" && input.time === undefined) delete row.time;
+  if (kind === "event" && input.jobId !== undefined && input.jobId !== prev.jobId && input.process === undefined)
+    delete row.process;
   const choices = categories[kind];
   if (choices && (!id || input.category !== undefined) && !choices.includes(row.category))
     throw new Refusal(`category must be one of: ${choices.join(", ")}.`);
@@ -190,10 +194,10 @@ function tool(name, title, description, annotations, properties, required, run) 
     run,
   };
 }
-const fieldList = Object.entries(uses)
-  .map(([kind, names]) => `${kind}: ${names.filter((name) => name !== "checklist").join(", ")}`)
+const fieldList = (sensitive) => Object.entries(uses)
+  .map(([kind, names]) => `${kind}: ${names.filter((name) => name !== "checklist" && (sensitive || !["salary", "contact"].includes(name))).join(", ")}`)
   .join("; ");
-const tools = [
+const toolsFor = (sensitive) => [
   tool(
     "list_records",
     "플래너 기록 찾기",
@@ -238,13 +242,17 @@ const tools = [
     ["id"],
     async ({ id }, api) => {
       const { checks, ...row } = await api("GET", id);
+      if (!sensitive) {
+        delete row.contact;
+        delete row.salary;
+      }
       return row.kind === "job" ? { ...row, checklist: items({ ...row, checks }) } : row;
     },
   ),
   tool(
     "create_record",
     "플래너 기록 추가",
-    `Add a record. Fields by kind: ${fieldList}.`,
+    `Add a record. Fields by kind: ${fieldList(sensitive)}.`,
     { readOnlyHint: false, destructiveHint: false },
     { kind: string("What to add.", Object.keys(uses)), ...fields },
     ["kind", "title"],
@@ -275,6 +283,14 @@ const tools = [
   ),
 ];
 
+// The same schema drives discovery and argument validation.
+const full = toolsFor(true);
+const limited = toolsFor(false);
+for (const { inputSchema } of limited) {
+  delete inputSchema.properties.contact;
+  delete inputSchema.properties.salary;
+}
+
 async function run({ inputSchema, run }, args, api) {
   const answer = (text, isError) => ({ content: [{ type: "text", text }], isError });
   try {
@@ -290,10 +306,11 @@ async function run({ inputSchema, run }, args, api) {
 
 async function allowed(DB, authorization) {
   const token = authorization?.match(/^Bearer (planner_[0-9a-f]{64})$/i)?.[1];
+  const now = Date.now();
   return (
     token &&
-    DB.prepare("UPDATE mcp_tokens SET used=? WHERE hash=? RETURNING hash")
-      .bind(Date.now(), await sha256(token))
+    DB.prepare("UPDATE mcp_tokens SET used=? WHERE hash=? AND expires>? RETURNING scope,sensitive")
+      .bind(now, await sha256(token), now)
       .first()
   );
 }
@@ -306,7 +323,8 @@ export async function mcp(req, env, expected, records) {
     return json({ message: "로컬 앱에서만 사용할 수 있습니다." }, 403);
   if (req.method !== "POST")
     return json({ message: "POST 요청만 받습니다." }, 405, { allow: "POST" });
-  if (!(await allowed(env.DB, h.get("authorization"))))
+  const access = await allowed(env.DB, h.get("authorization"));
+  if (!access)
     return json({ message: "플래너 설정에서 만든 토큰이 필요합니다." }, 401, {
       "www-authenticate": "Bearer",
     });
@@ -347,6 +365,9 @@ export async function mcp(req, env, expected, records) {
     if (method === "tools/call" && h.get("mcp-name") !== params.name) return mismatch();
   }
 
+  const tools = (access.sensitive === 1 ? full : limited).filter(
+    tool => access.scope === "write" || tool.annotations.readOnlyHint === true,
+  );
   const about = { capabilities: { tools: {} }, instructions };
   const cache = { ttlMs: 300000, cacheScope: "private" };
   const api = async (...args) => {
@@ -397,18 +418,22 @@ export async function tokens(req, { DB }, url) {
   const id = url.pathname.split("/")[3];
   if (req.method === "GET" && !id) {
     const { results } = await DB.prepare(
-      "SELECT hash AS id, label, created, used FROM mcp_tokens ORDER BY created, rowid",
+      "SELECT hash AS id, label, created, used, scope, sensitive, expires FROM mcp_tokens ORDER BY created, rowid",
     ).all();
-    return json(results);
+    return json(results.map(row => ({ ...row, sensitive: row.sensitive === 1 })));
   }
   if (req.method === "POST" && !id) {
     const body = await req.json().catch(() => null);
     const label = typeof body?.label === "string" ? body.label.trim() : "";
     if (!label || label.length > 60) return json({ message: "이름을 60자 이내로 입력하세요." }, 400);
+    const { scope = "read", sensitive = false, days = 30 } = body;
+    if (!["read", "write"].includes(scope) || typeof sensitive !== "boolean" || ![7, 30, 90].includes(days))
+      return json({ message: "권한과 유효 기간을 확인하세요." }, 400);
     const token = "planner_" + hex(crypto.getRandomValues(new Uint8Array(32)));
-    const row = { id: await sha256(token), label, created: Date.now() };
-    await DB.prepare("INSERT INTO mcp_tokens (hash,label,created) VALUES (?,?,?)")
-      .bind(row.id, row.label, row.created)
+    const created = Date.now();
+    const row = { id: await sha256(token), label, created, scope, sensitive, expires: created + days * 86400000 };
+    await DB.prepare("INSERT INTO mcp_tokens (hash,label,created,scope,sensitive,expires) VALUES (?,?,?,?,?,?)")
+      .bind(row.id, label, created, scope, Number(sensitive), row.expires)
       .run();
     return json({ ...row, token }, 201);
   }

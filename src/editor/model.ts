@@ -1,3 +1,4 @@
+import { validDay, validLink, validTime } from "../record-input.js";
 import { categories } from "../categories.js";
 import type { Entry } from "../records";
 import { assessments, outcomes, phases, reasons, rounds, stages } from "../stages.js";
@@ -103,9 +104,7 @@ export function movedToFuture(original: Entry, next: Entry, now = new Date()) {
   return new Date(next.date + "T" + (next.time || "23:59") + ":00") > now;
 }
 
-export function validLink(url: string) {
-  return URL.canParse(url) && ["http:", "https:"].includes(new URL(url).protocol);
-}
+export { validLink };
 
 export type Errors = Partial<Record<"title" | "url" | "file" | "date" | "time" | "note", string>>;
 export const maxFileSize = 32 * 1024 * 1024;
@@ -118,12 +117,16 @@ export function validate(draft: Entry, file: File | undefined, t: (ko: string, j
     );
   if (draft.kind === "event" && !draft.date)
     errors.date = t("일정 날짜를 선택하세요.", "予定の日付を選んでください。");
+  if (draft.date && !validDay(draft.date))
+    errors.date = t("올바른 날짜를 입력하세요.", "正しい日付を入力してください。");
+  if (draft.time && !validTime(draft.time))
+    errors.time = t("올바른 시간을 입력하세요.", "正しい時刻を入力してください。");
   if (draft.time && !draft.date)
     errors.time = t("시간을 입력하려면 날짜를 선택하세요.", "時刻を入力する場合は日付を選んでください。");
   if (draft.url?.trim() && !validLink(draft.url.trim()))
     errors.url = t(
-      "http:// 또는 https://로 시작하는 주소를 입력하세요.",
-      "http:// または https:// で始まるURLを入力してください。",
+      "http:// 또는 https://로 시작하고 계정 정보가 없는 주소를 입력하세요.",
+      "http:// または https:// で始まり、認証情報を含まないURLを入力してください。",
     );
   if (file && (!file.size || file.size > maxFileSize))
     errors.file = t(

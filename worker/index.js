@@ -1,3 +1,4 @@
+import { validDay, validLink, validTime } from "../src/record-input.js";
 import { accessConfig, verifyAccess } from "./access.js";
 import { google, callback, autoSync } from "./google-calendar.js";
 import { panel } from "./interview.js";
@@ -40,12 +41,6 @@ function unpack(row) {
 
 const validId = (id) =>
   typeof id === "string" && /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/.test(id);
-const validDay = (day) =>
-  typeof day === "string" &&
-  /^\d{4}-\d\d-\d\d$/.test(day) &&
-  Number.isFinite(Date.parse(day)) &&
-  new Date(day).toISOString().slice(0, 10) === day;
-
 function sanitize(input, prev) {
   if (
     !input ||
@@ -77,15 +72,12 @@ function sanitize(input, prev) {
   // A 90-minute interview transcript is much longer than any other record.
   const room = row.kind === "interview" ? 200000 : 45000;
   if (!row.title || row.title.length > 240 || JSON.stringify(row).length > room) return;
-  if (
-    row.url &&
-    (!URL.canParse(row.url) || !["http:", "https:"].includes(new URL(row.url).protocol))
-  )
-    return;
+  if (row.url && !validLink(row.url)) return;
+  if (row.time && (!row.date || !validTime(row.time))) return;
   if (row.kind === "event" && !row.date) return;
   if (input.done !== undefined && (row.kind === "event" || row.kind === "job")) {
     if (typeof input.done !== "boolean") return;
-    row.done = input.done;
+    if (row.date) row.done = input.done;
   }
   if (row.date && !validDay(row.date)) return;
   if (["job", "event"].includes(row.kind) && input.companyId) {
@@ -96,7 +88,7 @@ function sanitize(input, prev) {
     if (!validId(input.jobId)) return;
     row.jobId = input.jobId;
   }
-  if (row.kind === "event" && input.process) {
+  if (row.kind === "event" && input.process && (!row.category || row.category === "면접")) {
     if (!rounds.includes(input.process)) return;
     row.process = input.process;
   }
@@ -110,7 +102,6 @@ function sanitize(input, prev) {
       return;
     if (input.checks.length) row.checks = [...new Set(input.checks)].sort();
   }
-  if (row.time && !/^([01]\d|2[0-3]):[0-5]\d$/.test(row.time)) return;
   if (row.kind === "job") {
     if (!stages.includes(row.stage)) return;
     if (row.stage === "전형 진행") {

@@ -130,6 +130,13 @@ try {
   assert.equal(rows.find((r) => r.id === "j1").done, false);
   console.log("PASSED change completed date");
   await qa();
+  await fill("date", "");
+  assert.equal(await d.locator("[name=time]").inputValue(), "");
+  await p.keyboard.press("Escape");
+  await ask("변경 버리기");
+  await hidden();
+  assert.equal(rows.find(r => r.id === "j1").time, "17:00");
+  await qa();
   await fill("note", "내 메모");
   await fill("url", "https://example.org/updated");
   assert.equal(

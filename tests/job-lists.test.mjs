@@ -39,6 +39,8 @@ test("drag and menu use identical proposals, including hidden rounds and reopeni
   assert.equal(fourth.target.outcome, undefined);
   assert.equal(proposeMove(job, "내정").edit, false);
   assert.equal(proposeMove(job, "종료").edit, true);
+  assert.equal(proposeMove({ ...job, outcome: "탈락" }, "종료").target.outcome, "탈락");
+  assert.equal(proposeMove(job, "종료").target.outcome, undefined);
   for (const stage of ["검토중", "전형 진행", "내정"]) {
     assert.equal(proposeMove(closed, stage).edit, true);
   }

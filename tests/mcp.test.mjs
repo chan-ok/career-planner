@@ -10,10 +10,10 @@ const about = (protocolVersion) => ({
   [prefix + "clientCapabilities"]: {},
 });
 
-async function connect(t) {
+async function connect(t, options = { scope: "write", sensitive: true }) {
   const app = await setup(t);
   await app.login();
-  const connection = await (await app.send("mcp-tokens", "POST", { label: " Claude Code " })).json();
+  const connection = await (await app.send("mcp-tokens", "POST", { label: " Claude Code ", ...options })).json();
   const post = (body, headers = {}) =>
     app.mf.dispatchFetch(origin + "/mcp", {
       method: "POST",
@@ -386,4 +386,39 @@ test("a change keeps the rest of the record and never overwrites a newer one", a
     /플래너에서/,
   );
   assert.equal((await call("update_record", { id: company.id, rev: 1, note: "조사" })).rev, 2);
+});
+
+test("default access is time-limited, read-only and omits protected fields", async (t) => {
+  const { connection, rpc, call, mf, add, send } = await connect(t, {});
+  assert.equal(connection.scope, "read");
+  assert.equal(connection.sensitive, false);
+  assert.equal(connection.expires - connection.created, 30 * 86400000);
+  const company = await add({ kind: "company", title: "Test", contact: "private" });
+  assert.equal((await call("get_record", { id: company.id })).contact, undefined);
+  const { result } = await (await rpc("tools/list")).json();
+  assert.deepEqual(result.tools.map(tool => tool.name), ["list_records", "get_record"]);
+  for (const name of ["create_record", "update_record"])
+    assert.deepEqual(await failure(await rpc("tools/call", { name })), [200, -32602]);
+  for (const bad of [{ days: 0 }, { days: "7" }, { scope: "admin" }, { sensitive: 1 }])
+    assert.equal((await send("mcp-tokens", "POST", { label: "Test", ...bad })).status, 400);
+  const db = await mf.getD1Database("DB");
+  await db.exec("UPDATE mcp_tokens SET expires=0, used=NULL");
+  assert.equal((await rpc("tools/list")).status, 401);
+  assert.equal((await (await send("mcp-tokens")).json())[0].used, null);
+});
+
+test("write access alone cannot read or overwrite pay and contact fields", async t => {
+  const { add, call, read, connection, rpc } = await connect(t, { scope: "write", days: 7 });
+  assert.equal(connection.expires - connection.created, 7 * 86400000);
+  const { result } = await (await rpc("tools/list")).json();
+  for (const tool of result.tools) {
+    assert.ok(!tool.inputSchema.properties.contact && !tool.inputSchema.properties.salary);
+  }
+  const job = await add({ kind: "job", stage: "검토중", title: "Test", salary: "private" });
+  const { id, rev } = job;
+  assert.equal((await call("get_record", { id })).salary, undefined);
+  assert.match((await call("update_record", { id, rev, salary: "" })).error, /Unknown field/);
+  assert.match((await call("create_record", { kind: "company", title: "Test", contact: "x" })).error, /Unknown field/);
+  assert.equal((await call("update_record", { id, rev, note: "new" })).rev, rev + 1);
+  assert.equal((await read(id)).salary, "private");
 });

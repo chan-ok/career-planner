@@ -102,10 +102,11 @@ export function Editor({ item, rows, focus, open, close, registerGuard, commit }
         '[data-editor="' + focus + '"] :is(.choice,input:not([type=hidden]),textarea)',
       );
     if (target) target.focus();
-    else if (!matchMedia("(max-width: 600px)").matches && !interview)
+    else if (original.id) node.querySelector<HTMLElement>("#editor-heading")?.focus();
+    else if (!matchMedia("(max-width: 600px), (pointer: coarse)").matches && !interview)
       node.querySelector<HTMLInputElement>("[name=title]")?.focus();
     return () => node.close();
-  }, [focus, interview]);
+  }, [focus, interview, original.id]);
 
   useEffect(() => {
     registerGuard(mayLeave);
@@ -347,8 +348,8 @@ export function Editor({ item, rows, focus, open, close, registerGuard, commit }
       >
         <div className="bar">
           <div>
-            <h2 id="editor-heading">{heading}</h2>
-            {context && <small>{context}</small>}
+            <h2 id="editor-heading" tabIndex={-1}>{heading}</h2>
+            {context && <small title={context}>{context}</small>}
           </div>
           <button
             type="button"
