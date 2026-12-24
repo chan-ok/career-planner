@@ -69,7 +69,13 @@ export function StageFields({ rows, draft, original, dialog, update, proceed, sc
         name="stage"
         value={stage}
         options={stages}
-        onChange={(value) => update(jobFields(original.stage === value ? original : { stage: value }))}
+        onChange={(value) => {
+          const rejected = value === "종료" && outcome === "탈락";
+          update(jobFields(original.stage === value ? original : {
+            stage: value,
+            outcome: rejected ? "탈락" : undefined,
+          }));
+        }}
       />
       {stage === "전형 진행" && (
         <>

@@ -4,12 +4,22 @@ import { usePreferences, useText } from "./Preferences";
 import { useSession } from "./Start";
 import { request, type RecordError } from "./records";
 import { ask } from "./shared/ui/Confirm";
+import { Select } from "./shared/ui/Select";
+import { Switch } from "./shared/ui/Switch";
 import { CopyField } from "./shared/ui/CopyField";
 import "./tool-connections.css";
 
 const tools = ["Claude Code", "Codex", "other"] as const;
 type Tool = (typeof tools)[number];
-type Connection = { id: string; label: string; created: number; used: number | null };
+type Connection = {
+  id: string;
+  label: string;
+  created: number;
+  used: number | null;
+  scope: "read" | "write";
+  sensitive: boolean;
+  expires: number;
+};
 type Made = Connection & { token: string; tool: Tool };
 
 // AI tools use the planner through /mcp with a token made here.
@@ -22,6 +32,9 @@ export function ToolConnections() {
   const [failed, setFailed] = useState(false);
   const [tool, pick] = useState<Tool>("Claude Code");
   const [name, setName] = useState("");
+  const [write, setWrite] = useState(false);
+  const [sensitive, setSensitive] = useState(false);
+  const [days, setDays] = useState("30");
   const [made, setMade] = useState<Made>();
   const [busy, setBusy] = useState(false);
   const [problem, report] = useState("");
@@ -55,7 +68,12 @@ export function ToolConnections() {
     report("");
     try {
       const label = tool === "other" ? name : tool;
-      const added = await request("mcp-tokens", "POST", JSON.stringify({ label }));
+      const added = await request("mcp-tokens", "POST", JSON.stringify({
+        label, scope: write ? "write" : "read", sensitive, days: Number(days),
+      }));
+      setWrite(false);
+      setSensitive(false);
+      setDays("30");
       setMade({ ...added, tool });
       setName("");
       void load();
@@ -129,8 +147,8 @@ export function ToolConnections() {
       </p>
       <p>
         {t(
-          "연결한 도구는 연락처와 연봉을 포함한 모든 기록을 읽을 수 있고, 읽은 내용은 그 도구의 AI 서비스로 전송됩니다. 기록을 삭제하거나 첨부 파일과 녹음을 열 수는 없습니다.",
-          "接続したツールは連絡先や年収を含むすべての記録を読み取れます。読み取った内容はそのツールの AI サービスに送信されます。記録の削除や、添付ファイルと録音を開くことはできません。",
+          "기본 권한은 읽기 전용입니다. 연락처와 연봉 항목은 별도로 허용해야 합니다. 메모 등 자유 입력란에 적은 개인정보는 그대로 AI 서비스에 전송될 수 있습니다. 기록 삭제와 첨부 파일·녹음 열기는 허용되지 않습니다.",
+          "初期設定は読み取り専用です。連絡先と年収の項目には別途許可が必要です。メモなどの自由記述欄に入力した個人情報はそのまま AI サービスに送信される場合があります。記録の削除や添付ファイルと録音を開くことはできません。",
         )}
       </p>
       {failed && (
@@ -145,6 +163,14 @@ export function ToolConnections() {
             <li className="setting-row" key={item.id}>
               <div>
                 <b>{item.label}</b>
+                <small>
+                  {item.scope === "write" ? t("읽기·쓰기", "読み書き") : t("읽기 전용", "読み取り専用")}
+                  {item.sensitive && t(" · 연락처·연봉 포함", " · 連絡先・年収を含む")}
+                  {" · "}
+                  {item.expires > Date.now()
+                    ? t("만료 예정 ", "有効期限 ") + time(item.expires)
+                    : t("만료됨", "期限切れ")}
+                </small>
                 <small>
                   {time(item.created) + t(" 연결", " 接続") + " · "}
                   {item.used
@@ -205,6 +231,20 @@ export function ToolConnections() {
               />
             </label>
           )}
+          <div className="choice-field">
+            <small>{t("유효 기간", "有効期間")}</small>
+            <Select
+              label={t("유효 기간", "有効期間")}
+              options={["7", "30", "90"]}
+              optionLabel={value => value + t("일", "日")}
+              value={days}
+              onChange={setDays}
+            />
+          </div>
+          <div className="tool-permissions">
+            <Switch label={t("기록 추가·수정 허용", "記録の追加・編集を許可")} checked={write} set={setWrite} />
+            <Switch label={t("연락처·연봉 포함", "連絡先・年収を含める")} checked={sensitive} set={setSensitive} />
+          </div>
           <button
             className="primary"
             aria-busy={busy}
@@ -327,8 +367,8 @@ function Instructions({
     ],
   };
   const last = t(
-    "도구를 새로 시작하고 “플래너에서 이번 주 일정을 알려 줘”나 “이 공고를 플래너에 추가해 줘”처럼 요청해 보세요.",
-    "ツールを起動し直して、「プランナーで今週の予定を教えて」「この求人をプランナーに追加して」のように頼んでみてください。",
+    "도구를 새로 시작하고 “플래너에서 이번 주 일정을 알려 줘”처럼 요청해 보세요.",
+    "ツールを起動し直して、「プランナーで今週の予定を教えて」のように頼んでみてください。",
   );
   return (
     <div className="setup">

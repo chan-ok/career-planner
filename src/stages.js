@@ -108,6 +108,7 @@ export function proposeMove(job, stage, column) {
   const details = column ? columnFields(column) : { phase: undefined };
   if (!details || !stages.includes(stage)) return;
   const target = stageSnapshot({ stage, ...details });
+  if (stage === "종료" && job.outcome === "탈락") target.outcome = "탈락";
   // Additional answers (round result, assessment type, closing reason) and
   // reopening a closed job always go through the same status editor.
   const edit = job.stage === "종료" || stage === "종료" ||

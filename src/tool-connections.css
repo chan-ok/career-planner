@@ -62,3 +62,30 @@
   gap: var(--space-sm);
   grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
 }
+.tool-form > .choice-field {
+  max-inline-size: 100%;
+}
+.tool-form .panel-tabs {
+  flex-wrap: wrap;
+}
+.tool-form .panel-tabs button {
+  white-space: nowrap;
+}
+.tool-permissions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  flex-basis: 100%;
+}
+.tool-list small {
+  display: block;
+}
+@media (max-width: 400px) {
+  .tool-form > .choice-field,
+  .tool-form > .primary {
+    flex: 1 1 100%;
+  }
+  .tool-form .panel-tabs button {
+    padding-inline: 4px;
+  }
+}

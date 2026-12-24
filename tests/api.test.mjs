@@ -736,3 +736,32 @@ test("an existing reference can gain a file once and a stale upload never replac
   assert.equal((await send(path+"?rev="+updated.rev,"DELETE")).status,200);
   assert.equal((await (await mf.getR2Bucket("FILES")).list()).objects.length,0);
 });
+
+test("record text round-trips literally and only web links and dated times are accepted", async t => {
+  const { send, login } = await setup(t);
+  await login();
+  const post = fields => send("records", "POST", { kind: "job", title: "  <b>QA</b>  ", stage: "검토중", ...fields });
+  for (const url of ["https:example.org", "https://user:pass@example.org", "http://exam\nple.org"])
+    assert.equal((await post({ url })).status, 400);
+  assert.equal((await post({ time: "13:00" })).status, 400);
+  const note = "1 < 2 & 3 > 2\n<b>본문</b>";
+  const job = await (await post({ note, url: " https://example.org/ ", date: "2028-02-29", done: true })).json();
+  const path = "records/" + job.id;
+  await send(path, "PUT", { ...job, date: "" });
+  const saved = await (await send(path)).json();
+  assert.equal(saved.done, undefined);
+  assert.equal(saved.note, note);
+  assert.equal(saved.title, "<b>QA</b>");
+  assert.equal(saved.url, "https://example.org/");
+});
+
+test("changing an interview event to another category drops its round", async t => {
+  const { send, login } = await setup(t);
+  await login();
+  const entry = { kind: "event", title: "QA", date: "2027-01-20", category: "면접", process: "2차 면접" };
+  const saved = await (await send("records", "POST", entry)).json();
+  assert.equal(saved.process, entry.process);
+  const path = "records/" + saved.id;
+  assert.equal((await send(path, "PUT", { ...saved, category: "과제" })).status, 200);
+  assert.equal((await (await send(path)).json()).process, undefined);
+});

@@ -133,3 +133,12 @@ test("Editor rejects unsafe links, undated events and invalid file sizes with lo
   assert.deepEqual(validate(resource, { size: maxFileSize }, ja), {});
   assert.ok(validate({ ...resource, note: "a".repeat(45000) }, undefined, ja).note);
 });
+
+test("editor and worker agree on dates, time and link formats", () => {
+  const t = ko => ko;
+  assert.ok(validate({ ...job, date: "2027-02-29" }, undefined, t).date);
+  assert.ok(validate({ ...job, time: "25:15" }, undefined, t).time);
+  assert.ok(!validLink("https:example.org"));
+  assert.ok(!validLink("https://user:pass@example.org"));
+  assert.ok(validLink(" https://例え.jp/採用?q=a&b=c "));
+});

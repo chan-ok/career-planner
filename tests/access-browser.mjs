@@ -48,12 +48,13 @@ await p.route("**/*", async (route) => {
   if (path === "/api/mcp-tokens") {
     if (req.method() === "GET") return route.fulfill({ json: tokens });
     if (req.method() === "POST") {
-      const { label } = JSON.parse(req.postData() || "{}");
+      const { label, scope, sensitive, days } = JSON.parse(req.postData() || "{}");
       const token = "planner_" + String(tokens.length + 1).padStart(64, "a");
+      const now = Date.now();
       const created = {
         id: "hash-" + (tokens.length + 1),
-        label,
-        created: Date.now(),
+        label, scope, sensitive, expires: now + days * 86400000,
+        created: now,
         used: null,
       };
       tokens.push(created);
@@ -114,6 +115,10 @@ try {
   const tools = p.locator("#tools");
   assert.match(await tools.innerText(), /Cloudflare Access 서비스 토큰/);
   await tools.getByRole("button", { name: "연결 만들기", exact: true }).click();
+  await tools.locator(".copy-field code").first().waitFor();
+  assert.equal(tokens[0].scope, "read");
+  assert.equal(tokens[0].sensitive, false);
+  assert.equal(tokens[0].expires - tokens[0].created, 30 * 86400000);
   const claudeCode = tools.locator("code", { hasText: "claude mcp add" });
   await claudeCode.waitFor();
   assert.match(
@@ -136,7 +141,15 @@ try {
 
   await tools.getByRole("button", { name: "완료", exact: true }).click();
   await tools.getByRole("button", { name: "Codex", exact: true }).click();
+  await tools.getByRole("switch", { name: "기록 추가·수정 허용" }).click();
+  await tools.getByRole("switch", { name: "연락처·연봉 포함" }).click();
+  await tools.getByRole("combobox", { name: "유효 기간" }).click();
+  await p.getByRole("option", { name: "7일" }).click();
   await tools.getByRole("button", { name: "연결 만들기", exact: true }).click();
+  await tools.locator(".copy-field code").first().waitFor();
+  assert.equal(tokens[1].scope, "write");
+  assert.equal(tokens[1].sensitive, true);
+  assert.equal(tokens[1].expires - tokens[1].created, 7 * 86400000);
   const codexToml = await tools.locator(".copy-field code").innerText();
   assert.match(codexToml, /url = "https:\/\/planner\.test\/mcp"/);
   assert.match(codexToml, /"CF-Access-Client-Id" = "<CF_ACCESS_CLIENT_ID>"/);

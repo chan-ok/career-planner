@@ -263,7 +263,11 @@ export function RecordFields(props: Props) {
               <span>
                 {job ? t("마감일") : t("날짜")} {event && <small>{t("필수", "必須")}</small>}
               </span>
-              <input required={event} type="date" {...textInput("date")} {...invalid("date")} />
+              <input required={event} type="date" {...textInput("date")} {...invalid("date")}
+                onChange={e => {
+                  const date = e.currentTarget.value;
+                  update({ date, ...(job && !date && !e.currentTarget.validity.badInput && { time: "", done: undefined }) });
+                }} />
               {error("date")}
             </label>
             <label>
