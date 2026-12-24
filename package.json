@@ -35,7 +35,7 @@
     "miniflare": "5.20261119.0-beta",
     "playwright": "1.65.0",
     "typescript": "5.9.3",
-    "vite": "8.0.13",
+    "vite": "8.1.7",
     "wawoff2": "2.0.1",
     "wrangler": "4.166.0"
   }
