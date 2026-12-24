@@ -1,0 +1,118 @@
+/* Shared Career Planner tokens derived from /DESIGN.md. */
+:root {
+  --canvas: #f5f5f7;
+  --paper: #ffffff;
+  --ink: #1d1d1f;
+  --body: var(--ink);
+  --muted: #626267;
+  --line: #e0e0e0;
+  --border-strong: #a5a5ab;
+  --surface-muted: #f5f5f7;
+  --surface-card: #fafafc;
+  --surface-hover: #f0f0f0;
+  --surface-selected: #e8f2fc;
+  --primary: #0066cc;
+  --primary-hover: #0055ad;
+  --on-primary: #ffffff;
+  --primary-disabled: #e0e0e0;
+  --on-disabled: #56565c;
+  --danger: #b43543;
+  --danger-hover: #992634;
+  --on-danger: #fff;
+  --focus: #0071e3;
+  --accent: var(--primary);
+  --accent-ink: var(--primary);
+  --accent-soft: var(--surface-selected);
+  --accent-border: #a9c8e7;
+
+  /* The guide leaves application status colors open. */
+  --green: #246347;
+  --on-green: #ffffff;
+  --green-soft: #e8f2ec;
+  --info: #285f71;
+  --info-soft: #e8f1f4;
+  --amber: #795417;
+  --amber-soft: #f7efdf;
+  --red: #a12f3a;
+  --red-soft: #f9eaec;
+  --calendar-personal: #8b4d65;
+  --calendar-events: #61636a;
+  --scrim: #00000073;
+  --chart-fill: #0066cc30;
+  --weekend: var(--surface-card);
+  --weekend-outside: var(--surface-muted);
+  --weekend-selected: var(--surface-selected);
+
+  --nav-surface: #000000;
+  --dark-surface: #272729;
+  --dark-elevated: #2a2a2c;
+  --dark-selected: #24374d;
+  --on-dark-selected: #abdbff;
+  --dark-border: #4d4d52;
+  --on-dark: #ffffff;
+  --on-dark-muted: #cccccc;
+  --on-dark-link: #2997ff;
+  --on-dark-success: #9bdbb3;
+  --on-dark-error: #ffaaa9;
+
+  --text-body-size: 1.0625rem;
+  --font-body: "SF Pro Text", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-display: "SF Pro Display", var(--font-body);
+  --font-mono: "SF Mono", ui-monospace, monospace;
+  --radius-chip: .3125rem;
+  --radius-small: .5rem;
+  --radius-control: .6875rem;
+  --radius-card: 1.125rem;
+  --radius-dialog: var(--radius-card);
+  --radius-pill: 9999px;
+  --space-xs: .5rem;
+  --space-sm: .75rem;
+  --space-md: 1.0625rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --control-target: 2.75rem;
+  --compact-target: 2.25rem;
+  --mobile-bar-height: calc(3.25rem + env(safe-area-inset-top, 0px));
+  --sticky-offset: var(--space-sm);
+  color-scheme: light;
+}
+
+@media (width < 834px) {
+  :root {
+    --compact-target: var(--control-target);
+    --sticky-offset: calc(var(--mobile-bar-height) + var(--space-sm));
+  }
+}
+
+:root[data-theme="dark"] {
+  --canvas: #1d1d1f;
+  --paper: #272729;
+  --ink: #ffffff;
+  --muted: #cccccc;
+  --line: #414145;
+  --border-strong: #85858c;
+  --surface-muted: #252527;
+  --surface-card: #2a2a2c;
+  --surface-hover: #303034;
+  --surface-selected: var(--dark-selected);
+  --primary-disabled: #414145;
+  --on-disabled: #ccc;
+  --accent: var(--on-dark-link);
+  --accent-ink: #80bcff;
+  --accent-border: #4b77a5;
+  --focus: var(--on-dark-link);
+  --green: #99d7b0;
+  --on-green: #153323;
+  --green-soft: #253a2e;
+  --info: #a0d3e2;
+  --info-soft: #263b43;
+  --amber: #edc581;
+  --amber-soft: #3d3325;
+  --red: #ffadb4;
+  --red-soft: #432b31;
+  --calendar-personal: #e7a8c1;
+  --calendar-events: #b9bac4;
+  --scrim: #000000a6;
+  --chart-fill: #2997ff42;
+  color-scheme: dark;
+}

@@ -1,0 +1,81 @@
+dialog.planner-confirm {
+  width: min(31rem, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-dialog);
+  padding: clamp(18px, 4vw, 26px);
+  margin: auto;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.planner-confirm h2 {
+  font-size: 19px;
+  margin: 0 0 10px;
+}
+.planner-confirm p,
+.confirm-choice label > span:last-child {
+  white-space: pre-line;
+  line-height: 1.6;
+}
+.planner-confirm p {
+  color: var(--muted);
+  margin: 0;
+}
+.confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: end;
+  margin-top: 22px;
+}
+.confirm-actions button {
+  min-height: var(--control-target);
+  padding: 8px 14px;
+  font-weight: 550;
+  font-size: 14px;
+}
+.confirm-actions button:first-child {
+  background: var(--surface-muted);
+}
+.confirm-actions button:first-child:hover {
+  background: var(--surface-hover);
+}
+.confirm-actions .discard {
+  color: var(--red);
+  background: var(--red-soft);
+}
+.confirm-actions .discard:hover {
+  box-shadow: inset 0 0 0 1px var(--red);
+}
+.confirm-choice {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  max-height: 42dvh;
+  overflow-y: auto;
+}
+.confirm-choice label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  border-radius: var(--radius-control);
+  padding: 10px 12px;
+  background: var(--surface-muted);
+  cursor: pointer;
+  font-size: 14px;
+}
+.confirm-choice label:has(:checked) {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+}
+.confirm-choice label > span:last-child {
+  white-space: pre-wrap;
+}
+@media (max-width: 430px) {
+  .confirm-actions button {
+    flex: 1 1 auto;
+  }
+}

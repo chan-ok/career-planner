@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 360 255" preserveAspectRatio="xMidYMid meet"><rect width="360" height="255" fill="#d9d7ce"/>
+<path fill="#f1f0e7" d="M0 0h113v183H0z"/><path fill="#99a39e" d="M270 0h90v255h-90z"/><path fill="#ced2bd" d="M280 30h26v53h-26zM311 41h15v42h-15z"/><path stroke="#687a73" stroke-width="6" d="M270 86h90M270 169h90"/><path d="M17 0v183M54 0v183M91 0v183" stroke="#dddcd2" stroke-width="3"/>
+<g transform="translate(310,185)"><path fill="#648271" d="M0 0Q-45-37-29-62Q-5-55 0 0M0-2Q-13-76 11-83Q25-53 0-2M0-3Q9-58 40-48Q33-12 0-3"/><path fill="#faf1df" d="M-21-11H21L14 27H-15Z"/></g><path fill="#9d8a76" opacity=".55" d="M0 209h360v46H0z"/>
+<g transform="translate(14 16) scale(.92)"><g class="person">
+<path fill="#304c4a" d="M65 270Q64 211 118 194L154 178H205L247 194Q294 213 295 270Z"/>
+<path fill="#f2c7a4" d="M155 143H205V183L225 193L180 235L135 193L155 183Z"/><path fill="#ce9274" d="M155 140H205V174L167 191L155 183Z"/>
+<path fill="#192728" d="M146 179Q180 208 214 179L234 191L221 255H139L126 191Z"/><path fill="#42625e" d="M149 175L166 255H146L120 191ZM211 175L194 255H214L240 191Z"/> 
+<g fill="#f2c7a4"><ellipse cx="122" cy="114" rx="11" ry="17"/><ellipse cx="238" cy="114" rx="11" ry="17"/><path d="M120 89Q122 27 180 26Q238 27 240 89L233 132Q227 158 196 172Q180 180 164 172Q132 158 126 132Z"/></g>
+<path fill="#413d40" d="M119 112L109 68Q106 27 144 23Q201-5 224 28Q259 37 239 113L229 98L225 66Q186 46 136 65L128 100Z"/>
+<path d="M111 64L119 107L128 101L130 75ZM247 64L239 107L232 101L229 75Z" fill="#848182"/>
+<g fill="none" stroke-linecap="round" stroke="#413d40" stroke-width="5"><path d="M143 95Q154 89 166 94M194 94Q206 89 217 95"/><g class="eyes" fill="#413d40"><ellipse cx="155" cy="108" rx="2.3" ry="3.5"/><ellipse cx="205" cy="108" rx="2.3" ry="3.5"/></g></g>
+<path fill="none" d="M180 111L175 127L183 128" stroke="#ce9274" stroke-width="3" stroke-linecap="round"/><path d="M166 141Q180 150 194 141" fill="none" stroke="#99544c" stroke-width="3" stroke-linecap="round"/>
+<g stroke="#273342" stroke-width="3.6" fill="none"><rect x="132" y="97" width="40" height="27" rx="10"/><rect x="188" y="97" width="40" height="27" rx="10"/><path d="M172 105q8-4 16 0M132 102l-12-3M228 102l12-3"/></g></g></g></svg>

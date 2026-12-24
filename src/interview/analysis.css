@@ -1,0 +1,79 @@
+.job-analysis {
+  display: grid;
+  gap: var(--space-md);
+  margin-block-end: 26px;
+  padding: clamp(16px, 2.4vw, 26px);
+  overflow-wrap: anywhere;
+}
+.job-analysis > * {
+  min-width: 0;
+}
+.job-analysis :lang(ja) {
+  word-break: normal;
+}
+.job-analysis p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.job-analysis [role="alert"] {
+  margin: 0;
+}
+.analysis-choices,
+.analysis-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm);
+}
+.analysis-choices > .choice-field:first-child {
+  flex: 1 1 18rem;
+}
+.analysis-choices .panel-tabs button {
+  min-height: calc(var(--control-target) - 8px);
+}
+.analysis-actions > small {
+  flex: 1 1 14rem;
+}
+.analysis-hint {
+  padding: 0.875rem;
+  background: var(--amber-soft);
+  color: var(--amber);
+  border-radius: var(--radius-control);
+}
+.analysis-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  gap: var(--space-lg) var(--space-xl);
+}
+.analysis-groups > section {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-md);
+}
+.analysis-groups h3 {
+  margin-block-end: 0.625rem;
+}
+.analysis-groups ul {
+  display: grid;
+  gap: 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.analysis-groups strong {
+  font-weight: 600;
+  margin-inline-end: 0.5rem;
+}
+.analysis-groups .tag {
+  display: inline-block;
+  padding: 2px 7px;
+  color: var(--accent-ink);
+  background: var(--surface-selected);
+}
+.analysis-groups .tag[data-certainty="inferred"] {
+  color: var(--amber);
+  background: var(--amber-soft);
+}
+.analysis-groups li p {
+  margin-block-start: 0.25rem;
+}

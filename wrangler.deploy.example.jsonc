@@ -1,0 +1,43 @@
+{
+  // Copy to `wrangler.deploy.jsonc` (gitignored) or keep in your private deployment repo.
+  "name": "career-planner",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-05-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "send_metrics": false,
+  "triggers": {
+    "crons": ["*/5 * * * *"]
+  },
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*",
+      "/mcp"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "career-planner",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      // Existing personal deployments using `"binding": "BUCKET"` also work without code changes.
+      "binding": "FILES",
+      "bucket_name": "career-planner-files"
+    }
+  ],
+  "vars": {
+    "CF_ACCESS_TEAM_DOMAIN": "your-team.cloudflareaccess.com",
+    "CF_ACCESS_AUD": "replace-with-cloudflare-access-aud"
+    // Optional: pin the allowed owner email(s) in addition to your Access policy.
+    // "CF_ACCESS_EMAIL": "you@example.com",
+    // Optional: if /mcp uses a separate Access Application, put its AUD tag here.
+    // "CF_ACCESS_MCP_AUD": "replace-with-mcp-access-aud"
+  }
+}

@@ -1,0 +1,48 @@
+.planner-checkbox {
+  display: grid;
+  place-items: center;
+  flex: none;
+  margin-top: 1px;
+}
+.planner-checkbox input[type="checkbox"],
+.planner-checkbox svg {
+  grid-area: 1 / 1;
+}
+.planner-checkbox input[type="checkbox"] {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  margin: 0;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-chip);
+  cursor: pointer;
+}
+.planner-checkbox input:checked {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.planner-checkbox svg {
+  pointer-events: none;
+  color: var(--on-primary);
+  stroke-width: 3;
+}
+.planner-checkbox input:not(:checked) + svg {
+  visibility: hidden;
+}
+.planner-checkbox input:disabled {
+  background: var(--primary-disabled);
+  border-color: var(--primary-disabled);
+  cursor: not-allowed;
+}
+.planner-checkbox input:disabled + svg {
+  color: var(--on-disabled);
+}
+@media (forced-colors: active) {
+  .planner-checkbox input[type="checkbox"] {
+    appearance: auto;
+  }
+  .planner-checkbox svg {
+    display: none;
+  }
+}

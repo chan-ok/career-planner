@@ -1,0 +1,20 @@
+.copy-field {
+  background: var(--surface-muted);
+  border-radius: 9px;
+  padding: 11px;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.copy-field code {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+.copy-field button {
+  white-space: nowrap;
+  min-height: var(--compact-target);
+}

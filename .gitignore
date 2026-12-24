@@ -1,0 +1,29 @@
+node_modules/
+dist/
+.wrangler/
+.env*
+.dev.vars*
+.superpowers/
+.DS_Store
+*.log
+playwright-report/
+test-results/
+*.sqlite*
+*.local
+*.local.*
+
+# 개인 배포 설정. 예시 파일만 공개한다.
+wrangler.*.jsonc
+!wrangler.deploy.example.jsonc
+
+# AI 도구의 개인 설정. 연결 토큰이 들어갈 수 있다.
+.mcp.json
+.claude/
+.codex/
+
+# 내려받은 OAuth 비밀 파일과 데이터 백업. migrations/의 SQL은 제외하지 않는다.
+client_secret*.json
+*.tar
+*.tar.*
+*.tgz
+/*.sql

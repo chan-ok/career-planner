@@ -1,0 +1,139 @@
+.records .record-body,
+.job-board .record-body {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.records .record-body p {
+  -webkit-line-clamp: 2;
+}
+.file-caption {
+  display: flex;
+  align-items: baseline;
+  gap: .4rem;
+  overflow-wrap: anywhere;
+}
+
+.company-group .company-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-xs);
+}
+.company-head > svg { margin-block-start: .25rem; }
+.company-group .company-head h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+.company-head small { color: var(--muted); }
+.company-group .offer.record-body { display: flex; }
+.company-group .record-body b { font-size: inherit; }
+.company-group .record-body.link { display: inline-flex; width: auto; }
+
+.kanban-tools .switches { flex-wrap: wrap; row-gap: 0; }
+.board-feedback,
+.hidden-jobs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  margin-block-end: var(--space-sm);
+  font-size: .875rem;
+}
+.board-feedback:empty { display: none; }
+
+.job-board.board > section,
+.job-board.board .lane {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+.job-board .bar { flex: none; }
+.job-board .stage-heading { flex: 1; }
+/* Keep the stage name visible across wide round columns. The wrapper ends
+   before the add button, so the two controls never overlap at the far edge. */
+.job-board[data-layout="board"] .stage-heading h3 {
+  width: fit-content;
+  position: sticky;
+  inset-inline-start: 12px;
+}
+.job-board.board .lanes {
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  flex-grow: 1;
+}
+.job-board .lane-cards {
+  contain: inline-size;
+  padding: 5px 3px;
+}
+@media (min-width: 651px) {
+  .board.job-board[data-layout="board"] {
+    --topbar: 0px;
+    max-height: min(50rem, 100dvh - 15rem - var(--topbar));
+  }
+  .job-board[data-layout="board"] .lane-cards { overflow-y: auto; }
+}
+@media (min-width: 651px) and (max-width: 833px) {
+  .board.job-board[data-layout="board"] { --topbar: var(--mobile-bar-height); }
+}
+.board.job-board[data-layout="list"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+  scroll-snap-type: none;
+}
+.board.job-board[data-layout="list"] > section,
+.board.job-board[data-layout="list"] .lane {
+  min-width: 0;
+  width: auto;
+  scroll-snap-align: none;
+}
+.board.job-board[data-layout="list"] .lanes { display: block; }
+.job-board[data-layout="list"] .lanes > .lane + .lane {
+  border-inline-start: 0;
+  border-block-start: 1px solid var(--line);
+}
+.board.job-board .record {
+  padding: 8px;
+  margin: 0;
+}
+.job-board .record + .record { margin-top: 8px; }
+.job-board .record-body {
+  gap: .2rem;
+  word-break: normal;
+}
+.job-board .record-body b { font-size: .9375rem; }
+.job-board .record-body p {
+  display: block;
+  color: var(--muted);
+  font-size: .8125rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.job-board .card-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px 8px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.board.job-board .choice {
+  flex: 1 1 7rem;
+  max-width: 100%;
+  gap: 3px;
+  padding: 4px 6px;
+  min-height: 36px;
+}
+.job-board .external-link {
+  min-height: 36px;
+  font-size: .8125rem;
+}
+@media (max-width: 650px) {
+  .board.job-board .choice,
+  .job-board .external-link,
+  .kanban-tools .switch { min-height: var(--control-target); }
+}

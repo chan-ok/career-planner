@@ -1,0 +1,150 @@
+.google-settings {
+  padding: clamp(16px, 3vw, 26px);
+}
+.google-strip {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  margin: 0 0 12px;
+}
+.google-line,
+.google-title,
+.google-actions,
+.google-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.google-line {
+  justify-content: space-between;
+}
+.google-actions button,
+.google-actions a {
+  min-height: var(--compact-target);
+  font-size: 13px;
+}
+.google-title {
+  font-size: 14px;
+}
+.google-title .tag {
+  color: var(--muted);
+  background: var(--surface-muted);
+}
+.google-title .google-ok,
+.google-item .tag {
+  color: var(--green);
+  background: var(--green-soft);
+}
+.google-settings .google-guide {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.google-line + small,
+[aria-label^="Google"] > [role="status"]:not(:empty) {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 7px;
+}
+.google-item {
+  padding: 9px 0;
+  align-items: flex-start;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.google-item > span:last-child {
+  flex: 1;
+  min-width: 0;
+}
+.day em.gcal {
+  color: var(--green);
+  background: var(--green-soft);
+}
+.mini-cal .google-strip {
+  margin-top: 10px;
+}
+.mini-cal .google-title {
+  font-size: 13px;
+}
+.mini-cal .google-actions {
+  margin-left: auto;
+}
+.google-settings .google-title b {
+  font-size: 17px;
+}
+.google-settings .google-actions {
+  gap: 12px;
+}
+.google-settings:focus {
+  outline-offset: 4px;
+}
+.google-strip .google-pending,
+.google-settings .google-pending {
+  color: var(--amber);
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+.google-actions [aria-busy="true"] {
+  cursor: progress;
+}
+.google-options {
+  margin-top: 12px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+}
+.google-options .setting-row {
+  justify-content: flex-start;
+  border-bottom: 0;
+  padding-block-end: 0;
+}
+.google-options .setting-row b {
+  flex: 1 1 10rem;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.google-options fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 0 16px;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0 0 12px;
+  border: 0;
+}
+.google-options legend {
+  padding: 0 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.google-options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--control-target);
+  font-size: 14px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.google-options label:has(:disabled) {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+.google-settings .setup {
+  max-width: 100%;
+}
+@media (max-width: 660px) {
+  .google-title {
+    gap: 6px;
+  }
+  .google-line {
+    gap: 6px;
+  }
+  .google-line .google-title {
+    font-size: 13px;
+  }
+  .google-settings .google-title b {
+    font-size: 15px;
+  }
+}

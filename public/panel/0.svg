@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 360 255" preserveAspectRatio="xMidYMid meet"><rect width="360" height="255" fill="#e4dbcf"/>
+<path fill="#faf3e9" d="M0 0h76v183H0z"/><path fill="#f7f0e2" d="M82 0h28v183H82z"/><path d="M272 20h64v87h-64z" fill="#988071"/><path fill="#f9efe0" d="M277 25h54v77h-54z"/><circle cx="300" cy="56" r="16" fill="#efbc99"/><path d="M284 94l18-29 21 29" fill="#7e9b90"/>
+<g transform="translate(57,185)"><path fill="#648271" d="M0 0Q-45-37-29-62Q-5-55 0 0M0-2Q-13-76 11-83Q25-53 0-2M0-3Q9-58 40-48Q33-12 0-3"/><path fill="#faf1df" d="M-21-11H21L14 27H-15Z"/></g><path fill="#9d8a76" opacity=".55" d="M0 209h360v46H0z"/>
+<g transform="translate(14 16) scale(.92)"><g class="person"><path fill="#392d31" d="M110 98Q103 15 178 11Q245 8 248 93L261 197Q182 215 92 198Z"/>
+<path fill="#eee5d6" d="M65 270Q64 211 118 194L154 178H205L247 194Q294 213 295 270Z"/>
+<path fill="#ffdfc4" d="M155 143H205V183L225 193L180 235L135 193L155 183Z"/><path fill="#dda58e" d="M155 140H205V174L167 191L155 183Z"/>
+<path fill="#fffdfa" d="M139 190L180 223L221 190L209 255H149Z"/><path fill="#d3c4b2" d="M151 179L130 187L113 212L138 213L130 222L159 255H169ZM209 179L230 187L247 212L222 213L230 222L201 255H191Z"/>
+<g fill="#ffdfc4"><ellipse cx="122" cy="114" rx="11" ry="17"/><ellipse cx="238" cy="114" rx="11" ry="17"/><path d="M120 89Q122 27 180 26Q238 27 240 89L233 132Q227 158 196 172Q180 180 164 172Q132 158 126 132Z"/></g>
+<path fill="#392d31" d="M117 125Q98 25 165 18Q224-8 246 65L242 126Q226 82 201 48Q173 83 126 88Z"/>
+
+<g fill="none" stroke-linecap="round" stroke="#392d31" stroke-width="3"><path d="M143 95Q154 89 166 94M194 94Q206 89 217 95"/><g class="eyes" fill="#392d31"><ellipse cx="155" cy="108" rx="2.3" ry="3.5"/><ellipse cx="205" cy="108" rx="2.3" ry="3.5"/></g></g>
+<path fill="none" d="M180 111L175 127L183 128" stroke="#dda58e" stroke-width="3" stroke-linecap="round"/><path d="M166 141Q180 154 194 141" fill="none" stroke="#99544c" stroke-width="3" stroke-linecap="round"/>
+<g fill="#fff3dc"><circle cx="121" cy="131" r="4.5"/><circle cx="239" cy="131" r="4.5"/></g></g></g></svg>

@@ -1,0 +1,64 @@
+.tool-connections {
+  display: grid;
+  gap: var(--space-md);
+  overflow-wrap: anywhere;
+}
+.tool-connections > * {
+  min-width: 0;
+}
+.tool-connections p {
+  font-size: 14px;
+  line-height: 1.65;
+}
+.tool-connections [role="alert"] {
+  margin: 0;
+}
+.tool-connections .setup {
+  padding: 0;
+}
+.tool-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tool-list .setting-row {
+  max-width: none;
+  padding-block: 8px;
+}
+.tool-list .setting-row > div {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.tool-list b {
+  display: block;
+  font-weight: 550;
+}
+.tool-list .link {
+  min-height: var(--compact-target);
+}
+.tool-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-sm);
+}
+.tool-form .panel-tabs button {
+  flex: auto;
+  min-height: calc(var(--control-target) - 8px);
+}
+.tool-form > label {
+  flex: 0 1 16rem;
+}
+.tool-form > .primary {
+  min-height: var(--control-target);
+}
+.access-service-fields {
+  display: grid;
+  gap: var(--space-xs);
+  margin-block: var(--space-xs);
+}
+.access-service-inputs {
+  display: grid;
+  gap: var(--space-sm);
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+}
